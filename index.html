@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VibhillionAI Science Lab — Subject &amp; Class-Wise Interactive 3D Portal</title>
+  <title>Vibhi Smart Lab — 3D Science Lab for Schools | VibhillionAI</title>
   <meta name="description" content="Interactive 3D science models, virtual practicals, chapter notes, and MCQs for Classes 6 to 10 in Physics, Chemistry, Biology, Math Lab, and Geography." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -146,13 +146,367 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+
+    /* Portfolio mobile drawer */
+    #pfSide {
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+    }
+    body.pf-open #pfSide { transform: translateX(0); }
+    body.pf-open #pfOverlay { opacity: 1; pointer-events: auto; }
+    #pfOverlay { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+
+    /* Portfolio animated SVG keyframes (from Vibhi Smart Lab Website folder) */
+    @keyframes anorb{0%{transform:translate(70px,0) scale(.8)}8.33%{transform:translate(60.6px,11px) scale(1.25)}16.67%{transform:translate(35px,19.1px) scale(1.25)}25%{transform:translate(0,22px) scale(1.25)}33.33%{transform:translate(-35px,19.1px) scale(1.25)}41.67%{transform:translate(-60.6px,11px) scale(1.25)}50%{transform:translate(-70px,0) scale(1.25)}58.33%{transform:translate(-60.6px,-11px) scale(.8)}66.67%{transform:translate(-35px,-19.1px) scale(.8)}75%{transform:translate(0,-22px) scale(.8)}83.33%{transform:translate(35px,-19.1px) scale(.8)}91.67%{transform:translate(60.6px,-11px) scale(.8)}100%{transform:translate(70px,0) scale(.8)}}
+    @keyframes anmdot{0%{transform:translate(62px,86px)}5%{transform:translate(74.5px,66.2px)}10%{transform:translate(87px,58px)}15%{transform:translate(99.5px,66.2px)}20%{transform:translate(112px,86px)}25%{transform:translate(124.5px,105.8px)}30%{transform:translate(137px,114px)}35%{transform:translate(149.5px,105.8px)}40%{transform:translate(162px,86px)}45%{transform:translate(174.5px,66.2px)}50%{transform:translate(187px,58px)}55%{transform:translate(199.5px,66.2px)}60%{transform:translate(212px,86px)}90%{transform:translate(212px,86px)}100%{transform:translate(62px,86px)}}
+    .an-mdraw { stroke-dasharray: 1; animation: anmdraw 4s ease-in-out infinite; }
+    @keyframes anmdraw { 0% { stroke-dashoffset: 1; } 60%,90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+    .an-mdot { animation: anmdot 4s linear infinite; }
+    .an-orb-pf { animation: anorb 5s linear infinite; }
   </style>
 </head>
 <body class="antialiased selection:bg-orange-100 selection:text-orange-700">
 
+  <!-- =====================================================================
+       PORTFOLIO LANDING VIEW (opens first — layout of vibhi-proto-by-venky.netlify.app
+       in our exact #0F5243 Emerald + #FF5E1A Orange color combination)
+       3 "Request demo" buttons replaced with "Watch our demo" -> opens full portal.
+       Last footer "Request demo" button removed.
+       ===================================================================== -->
+  <div id="portfolioView" class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#1E293B]">
+    <!-- Sticky Portfolio Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-[1180px] mx-auto px-5 flex items-center gap-5 min-h-[70px]">
+        <a href="#pf-top" class="flex items-center gap-2.5 text-left shrink-0 no-underline">
+          <div class="w-10 h-10 rounded-xl bg-[#0F5243] text-white flex items-center justify-center font-extrabold text-[15px] shadow-xs">VS</div>
+          <div>
+            <div class="text-[17px] font-extrabold leading-tight tracking-tight text-slate-800">Vibhi Smart Lab</div>
+            <div class="text-[11px] font-bold leading-tight text-[#FF5E1A]">By VibhillionAI</div>
+          </div>
+        </a>
+        <nav class="hidden lg:flex items-center gap-6 flex-1 pl-4" aria-label="Portfolio navigation">
+          <a href="#pf-how" class="text-[14.5px] font-semibold text-slate-600 hover:text-[#0F5243] transition-colors">How it works</a>
+          <a href="#pf-subjects" class="text-[14.5px] font-semibold text-slate-600 hover:text-[#0F5243] transition-colors">Subjects</a>
+          <a href="#pf-school" class="text-[14.5px] font-semibold text-slate-600 hover:text-[#0F5243] transition-colors">Your school</a>
+          <button type="button" onclick="openPortalDemo('Home'); setTimeout(()=>{const el=document.getElementById('school-plans'); if(el) el.scrollIntoView({behavior:'smooth'});}, 180);" class="text-[14.5px] font-semibold text-slate-600 hover:text-[#0F5243] transition-colors cursor-pointer">Pricing</button>
+          <button type="button" onclick="openPortalDemo('Home')" class="text-[14.5px] font-semibold text-slate-600 hover:text-[#0F5243] transition-colors cursor-pointer">School login</button>
+        </nav>
+        <!-- Button 1 of 3: replaced "Request demo" -> "Watch our demo" -->
+        <button type="button" onclick="openPortalDemo('Home')" class="hidden lg:inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[#FF5E1A] hover:bg-[#EA580C] text-white font-bold text-[14.5px] shadow-orange-glow transition-all cursor-pointer shrink-0">
+          <span>▶</span>
+          <span>Watch our demo</span>
+        </button>
+        <button type="button" onclick="togglePfMenu(true)" class="lg:hidden ml-auto w-11 h-11 rounded-xl border border-slate-200 bg-white flex items-center justify-center cursor-pointer" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F5243" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Portfolio Mobile Drawer -->
+    <div id="pfOverlay" class="fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-xs" onclick="togglePfMenu(false)"></div>
+    <aside id="pfSide" class="fixed top-0 right-0 bottom-0 w-[min(300px,84vw)] bg-white z-50 flex flex-col p-5 gap-1.5 shadow-2xl" aria-label="Mobile Menu">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-[#0F5243] text-white flex items-center justify-center font-extrabold text-sm">VS</div>
+          <span class="font-extrabold text-[16px] text-slate-800">Vibhi Smart Lab</span>
+        </div>
+        <button type="button" onclick="togglePfMenu(false)" class="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center cursor-pointer" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F5243" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <a href="#pf-how" onclick="togglePfMenu(false)" class="px-3.5 py-3 rounded-xl font-bold text-[15px] text-slate-700 hover:bg-[#EAF7F2] hover:text-[#0F5243]">How it works</a>
+      <a href="#pf-subjects" onclick="togglePfMenu(false)" class="px-3.5 py-3 rounded-xl font-bold text-[15px] text-slate-700 hover:bg-[#EAF7F2] hover:text-[#0F5243]">Subjects</a>
+      <a href="#pf-school" onclick="togglePfMenu(false)" class="px-3.5 py-3 rounded-xl font-bold text-[15px] text-slate-700 hover:bg-[#EAF7F2] hover:text-[#0F5243]">Your school</a>
+      <button type="button" onclick="togglePfMenu(false); openPortalDemo('Home'); setTimeout(()=>{const el=document.getElementById('school-plans'); if(el) el.scrollIntoView({behavior:'smooth'});}, 180);" class="text-left px-3.5 py-3 rounded-xl font-bold text-[15px] text-slate-700 hover:bg-[#EAF7F2] hover:text-[#0F5243] cursor-pointer">Pricing</button>
+      <button type="button" onclick="togglePfMenu(false); openPortalDemo('Home');" class="text-left px-3.5 py-3 rounded-xl font-bold text-[15px] text-slate-700 hover:bg-[#EAF7F2] hover:text-[#0F5243] cursor-pointer">School login</button>
+      <!-- Button 2 of 3: replaced "Request demo" -> "Watch our demo" -->
+      <button type="button" onclick="togglePfMenu(false); openPortalDemo('Home');" class="mt-3 min-h-[48px] px-5 rounded-full bg-[#FF5E1A] hover:bg-[#EA580C] text-white font-bold text-[15px] shadow-orange-glow flex items-center justify-center gap-2 cursor-pointer">
+        <span>▶</span>
+        <span>Watch our demo</span>
+      </button>
+    </aside>
+
+    <!-- Portfolio Hero with Live Interactive 3D Demo -->
+    <section id="pf-top" class="hero-gradient border-b border-teal-200/70 py-10 sm:py-14">
+      <div class="max-w-[1180px] mx-auto px-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-teal-200/80 text-[#0F5243] text-[12.5px] font-bold shadow-2xs">
+            <span class="w-2 h-2 rounded-full bg-[#FF5E1A]"></span>
+            NCERT and SCERT aligned · Telugu and English
+          </span>
+          <h1 class="text-[36px] sm:text-[48px] lg:text-[54px] font-extrabold text-slate-800 leading-[1.09] tracking-tight">
+            Turn every textbook chapter into a <span class="text-[#0F5243]">3D lab</span>
+          </h1>
+          <p class="text-[16.5px] sm:text-[18px] leading-relaxed text-[#0F5243]/85 font-medium max-w-[520px]">
+            Interactive 3D models, virtual practicals and MCQs for your classes, with your school's name and logo on every screen.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <!-- Button 3 of 3: replaced "Request a demo" -> "Watch our demo" -->
+            <button type="button" onclick="openPortalDemo('Home')" class="inline-flex items-center justify-center gap-2 min-h-[50px] px-7 rounded-full bg-[#FF5E1A] hover:bg-[#EA580C] active:scale-[0.99] text-white font-bold text-[15.5px] shadow-orange-glow transition-all cursor-pointer">
+              <span>▶</span>
+              <span>Watch our demo</span>
+            </button>
+            <a href="#pf-how" class="inline-flex items-center justify-center min-h-[50px] px-6 rounded-full bg-white/90 hover:bg-white text-[#0F5243] border border-teal-200/90 font-bold text-[15px] shadow-2xs transition-all">See how it works</a>
+          </div>
+          <p class="text-[13.5px] font-semibold text-[#0F5243]/75">Works on projector, smart board, laptop and tablet. No extra hardware.</p>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="glass-widget rounded-[26px] p-3.5 sm:p-4 shadow-xl border border-white/90">
+            <div id="pfStageWrap" class="stage-wrap stage-bg relative rounded-[18px] border border-teal-200/80 h-[280px] sm:h-[340px] overflow-hidden">
+              <div id="pfFallback" class="w-full h-full flex items-center justify-center">
+                <svg viewBox="0 0 400 320" class="w-4/5 max-w-[340px]" role="img" aria-label="Animal cell illustration">
+                  <ellipse cx="200" cy="306" rx="120" ry="8" fill="#0B2B26" opacity=".12"/>
+                  <ellipse cx="200" cy="158" rx="178" ry="136" fill="#F3FBF8" stroke="#0F5243" stroke-width="5"/>
+                  <circle cx="212" cy="150" r="58" fill="#9ED9CB" stroke="#0F5243" stroke-width="4"/>
+                  <circle cx="226" cy="142" r="19" fill="#0F5243"/>
+                  <ellipse cx="105" cy="120" rx="34" ry="17" fill="#FFC9A0" stroke="#FF5E1A" stroke-width="3" transform="rotate(-28 105 120)"/>
+                  <ellipse cx="292" cy="108" rx="30" ry="15" fill="#FFC9A0" stroke="#FF5E1A" stroke-width="3" transform="rotate(22 292 108)"/>
+                  <circle cx="130" cy="225" r="26" fill="#CFEFE6" stroke="#1AA6A0" stroke-width="3"/>
+                </svg>
+              </div>
+              <span class="pointer-events-none absolute left-3 top-3 px-3 py-1 rounded-full bg-white/90 border border-teal-100 text-[#0F5243] text-[11.5px] font-bold shadow-2xs">Drag to rotate · scroll or pinch to zoom</span>
+            </div>
+            <div class="mt-3 rounded-2xl bg-[#EAF7F2] border border-teal-200/70 px-4 py-2.5 min-h-[62px]">
+              <b id="pfInfoName" class="block text-[14.5px] font-extrabold text-[#0F5243]">Animal cell · Class 8 Biology</b>
+              <span id="pfInfoDesc" class="text-[12.5px] font-medium text-slate-600">Tap a part below to highlight it.</span>
+            </div>
+            <div id="pfTabs" class="flex flex-wrap gap-1.5 pt-3 pb-2" role="tablist" aria-label="Subjects">
+              <button type="button" data-s="bio" onclick="switchPf3D('bio')" class="pf-tab px-3.5 py-2 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 cursor-pointer bg-[#0F5243] border-[#0F5243] text-white"><span class="w-2.5 h-2.5 rounded-full bg-[#34D399]"></span>Biology</button>
+              <button type="button" data-s="chem" onclick="switchPf3D('chem')" class="pf-tab px-3.5 py-2 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-[#0F5243]"><span class="w-2.5 h-2.5 rounded-full bg-[#1AA6A0]"></span>Chemistry</button>
+              <button type="button" data-s="phys" onclick="switchPf3D('phys')" class="pf-tab px-3.5 py-2 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-[#0F5243]"><span class="w-2.5 h-2.5 rounded-full bg-[#FF5E1A]"></span>Physics</button>
+              <button type="button" data-s="geo" onclick="switchPf3D('geo')" class="pf-tab px-3.5 py-2 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-[#0F5243]"><span class="w-2.5 h-2.5 rounded-full bg-[#12304F]"></span>Geography</button>
+              <button type="button" data-s="math" onclick="switchPf3D('math')" class="pf-tab px-3.5 py-2 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-[#0F5243]"><span class="w-2.5 h-2.5 rounded-full bg-[#0F5243]"></span>Maths</button>
+            </div>
+            <div id="pfParts" class="flex flex-wrap gap-1.5 pt-2 border-t border-dashed border-teal-200/80"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio: 4 Steps -->
+    <section id="pf-how" class="bg-white border-b border-slate-200/70 py-14">
+      <div class="max-w-[1180px] mx-auto px-5 space-y-7">
+        <h2 class="text-[28px] sm:text-[34px] font-extrabold text-slate-800 tracking-tight">From textbook to practical, in four steps</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all">
+            <div class="h-32 flex items-center justify-center" style="background:#DDF3EC">
+              <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <ellipse cx="120" cy="114" rx="84" ry="6" fill="#0B2B26" opacity=".08"/>
+                <path d="M120 38C100 28 62 28 40 36V102C62 94 100 94 120 104Z" fill="#fff" stroke="#0F5243" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M120 38C140 28 178 28 200 36V102C178 94 140 94 120 104Z" fill="#fff" stroke="#0F5243" stroke-width="3" stroke-linejoin="round"/>
+                <path class="an-draw" style="--l:50;animation-delay:0s" d="M54 50 H104" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path class="an-draw" style="--l:50;animation-delay:.15s" d="M54 60 H104" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path class="an-draw" style="--l:50;animation-delay:.3s" d="M54 70 H104" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path class="an-draw" style="--l:50;animation-delay:.45s" d="M54 80 H98" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <circle cx="160" cy="56" r="11" fill="#DDF3EC" stroke="#0F5243" stroke-width="2.5"/><circle cx="163" cy="54" r="4" fill="#0F5243"/>
+                <path class="an-draw" style="--l:46;animation-delay:.6s" d="M136 74 H184" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path class="an-draw" style="--l:46;animation-delay:.75s" d="M136 83 H176" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M112 36V64L119 58L126 64V36Z" fill="#FF5E1A"/>
+                <g class="an-float"><path d="M196 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FF5E1A"/></g>
+              </svg>
+            </div>
+            <div class="p-5 space-y-1.5">
+              <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-xl bg-[#0F5243] text-white font-extrabold flex items-center justify-center">1</span><h3 class="text-[19px] font-extrabold text-slate-800">Learn</h3></div>
+              <p class="text-[14px] text-slate-500 font-medium">Short notes taken straight from the textbook chapter.</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all">
+            <div class="h-32 flex items-center justify-center" style="background:#D6EFF0">
+              <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <g transform="translate(120 66)"><ellipse rx="70" ry="22" fill="none" stroke="#1AA6A0" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/></g>
+                <g class="an-float"><polygon points="120,34 149,50 120,66 91,50" fill="#CCFBF1" stroke="#0B2B26" stroke-width="2" stroke-linejoin="round"/><polygon points="91,50 120,66 120,100 91,84" fill="#1AA6A0" stroke="#0B2B26" stroke-width="2" stroke-linejoin="round"/><polygon points="120,66 149,50 149,84 120,100" fill="#0F5243" stroke="#0B2B26" stroke-width="2" stroke-linejoin="round"/><circle cx="105" cy="75" r="4" fill="#fff" opacity=".85"/></g>
+                <g transform="translate(120 66)"><circle class="an-orb-pf" r="7" fill="#FF5E1A" stroke="#fff" stroke-width="2"/></g>
+                <rect x="168" y="14" width="54" height="22" rx="11" fill="#FF5E1A"/><text x="195" y="29" text-anchor="middle" font-weight="800" font-size="12" fill="#FFFFFF">360°</text>
+                <g class="an-spin"><path d="M30 30a14 14 0 0 1 24 -6" fill="none" stroke="#12304F" stroke-width="3" stroke-linecap="round"/><path d="M54 24l-1 -8 -7 4z" fill="#12304F"/></g>
+              </svg>
+            </div>
+            <div class="p-5 space-y-1.5">
+              <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-xl bg-[#1AA6A0] text-white font-extrabold flex items-center justify-center">2</span><h3 class="text-[19px] font-extrabold text-slate-800">See</h3></div>
+              <p class="text-[14px] text-slate-500 font-medium">Rotate, zoom and cut open labelled 3D models.</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all">
+            <div class="h-32 flex items-center justify-center" style="background:#FFF3E8">
+              <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <defs><clipPath id="clipFlaskPf"><path d="M108 24H132V52L166 100Q170 108 160 108H80Q70 108 74 100L108 52Z"/></clipPath></defs>
+                <ellipse cx="120" cy="114" rx="62" ry="5" fill="#0B2B26" opacity=".1"/>
+                <path d="M108 24H132V52L166 100Q170 108 160 108H80Q70 108 74 100L108 52Z" fill="#fff" fill-opacity=".8"/>
+                <g clip-path="url(#clipFlaskPf)"><g class="an-wave"><path d="M20 74q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V120H20Z" fill="#FF5E1A"/></g><circle class="an-bub" cx="104" cy="102" r="4" fill="#fff" style="animation-delay:0s"/><circle class="an-bub" cx="122" cy="102" r="5" fill="#fff" style="animation-delay:.8s"/><circle class="an-bub" cx="138" cy="102" r="3.5" fill="#fff" style="animation-delay:1.5s"/></g>
+                <path d="M108 24H132V52L166 100Q170 108 160 108H80Q70 108 74 100L108 52Z" fill="none" stroke="#12304F" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M104 24H136" stroke="#12304F" stroke-width="4" stroke-linecap="round"/>
+                <g class="an-float"><path d="M184 40v14M177 47h14" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round"/></g>
+              </svg>
+            </div>
+            <div class="p-5 space-y-1.5">
+              <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-xl bg-[#FF5E1A] text-white font-extrabold flex items-center justify-center">3</span><h3 class="text-[19px] font-extrabold text-slate-800">Do</h3></div>
+              <p class="text-[14px] text-slate-500 font-medium">Virtual practicals with steps and observation tables.</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all">
+            <div class="h-32 flex items-center justify-center" style="background:#DCE6F2">
+              <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <ellipse cx="120" cy="120" rx="64" ry="5" fill="#0B2B26" opacity=".1"/>
+                <rect x="56" y="14" width="128" height="100" rx="13" fill="#fff" stroke="#12304F" stroke-width="3"/>
+                <rect x="70" y="26" width="62" height="8" rx="4" fill="#12304F"/><rect x="70" y="40" width="96" height="5" rx="2.5" fill="#12304F" opacity=".2"/>
+                <circle cx="80" cy="64" r="6.5" fill="#fff" stroke="#12304F" stroke-width="2.5"/><rect x="94" y="61" width="66" height="6" rx="3" fill="#12304F" opacity=".28"/>
+                <rect class="an-hl" x="68" y="73" width="108" height="18" rx="9" fill="#DDF3EC"/>
+                <circle cx="80" cy="82" r="6.5" fill="#FF5E1A" stroke="#12304F" stroke-width="2.5"/><path d="M76.6 82.5l3 3l5 -6.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="94" y="79" width="72" height="6" rx="3" fill="#12304F" opacity=".28"/>
+                <circle cx="80" cy="100" r="6.5" fill="#fff" stroke="#12304F" stroke-width="2.5"/><rect x="94" y="97" width="66" height="6" rx="3" fill="#12304F" opacity=".28"/>
+                <g class="an-pop"><circle cx="186" cy="26" r="16" fill="#FF5E1A" stroke="#fff" stroke-width="3"/><polygon points="186,17 188.6,23.2 195.3,23.7 190.2,28.1 191.8,34.6 186,31.1 180.2,34.6 181.8,28.1 176.7,23.7 183.4,23.2" fill="#FFF7ED"/></g>
+              </svg>
+            </div>
+            <div class="p-5 space-y-1.5">
+              <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-xl bg-[#12304F] text-white font-extrabold flex items-center justify-center">4</span><h3 class="text-[19px] font-extrabold text-slate-800">Test</h3></div>
+              <p class="text-[14px] text-slate-500 font-medium">Chapter MCQs with instant feedback for every student.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio: Five Subjects -->
+    <section id="pf-subjects" class="py-14">
+      <div class="max-w-[1180px] mx-auto px-5 space-y-7">
+        <div>
+          <h2 class="text-[28px] sm:text-[34px] font-extrabold text-slate-800 tracking-tight">Five subjects, Class 6 to 12</h2>
+          <p class="text-[15.5px] text-slate-500 font-medium mt-1.5">Sample chapters. The final list follows your state syllabus.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all">
+            <div class="h-32" style="background:#DDF3EC" data-pf-art="bio"></div>
+            <div class="p-4 flex flex-col gap-2 flex-1">
+              <h3 class="flex items-center gap-2 text-[17px] font-extrabold text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-[#0F5243]"></span>Biology</h3>
+              <span class="text-[12px] font-bold text-[#0F5243]">Classes 6 to 12</span>
+              <ul class="list-disc pl-4 text-[13px] font-medium text-slate-500 space-y-1 flex-1"><li>Animal and plant cell</li><li>Digestive system</li><li>Heart and circulation</li></ul>
+              <button type="button" onclick="tryPfSubject('bio')" class="text-left pt-2 text-[13px] font-extrabold text-[#0F5243] hover:text-[#FF5E1A] cursor-pointer">Try the 3D demo ↑</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all">
+            <div class="h-32" style="background:#D6EFF0" data-pf-art="chem"></div>
+            <div class="p-4 flex flex-col gap-2 flex-1">
+              <h3 class="flex items-center gap-2 text-[17px] font-extrabold text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-[#1AA6A0]"></span>Chemistry</h3>
+              <span class="text-[12px] font-bold text-[#0F5243]">Classes 8 to 12</span>
+              <ul class="list-disc pl-4 text-[13px] font-medium text-slate-500 space-y-1 flex-1"><li>Atom and periodic table</li><li>Chemical bonding</li><li>Molecules in 3D</li></ul>
+              <button type="button" onclick="tryPfSubject('chem')" class="text-left pt-2 text-[13px] font-extrabold text-[#0F5243] hover:text-[#FF5E1A] cursor-pointer">Try the 3D demo ↑</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all">
+            <div class="h-32" style="background:#FFF3E8" data-pf-art="phys"></div>
+            <div class="p-4 flex flex-col gap-2 flex-1">
+              <h3 class="flex items-center gap-2 text-[17px] font-extrabold text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-[#FF5E1A]"></span>Physics</h3>
+              <span class="text-[12px] font-bold text-[#0F5243]">Classes 6 to 12</span>
+              <ul class="list-disc pl-4 text-[13px] font-medium text-slate-500 space-y-1 flex-1"><li>Light and ray optics</li><li>Motion and projectile</li><li>Electric circuits</li></ul>
+              <button type="button" onclick="tryPfSubject('phys')" class="text-left pt-2 text-[13px] font-extrabold text-[#0F5243] hover:text-[#FF5E1A] cursor-pointer">Try the 3D demo ↑</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all">
+            <div class="h-32" style="background:#DCE6F2" data-pf-art="geo"></div>
+            <div class="p-4 flex flex-col gap-2 flex-1">
+              <h3 class="flex items-center gap-2 text-[17px] font-extrabold text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-[#12304F]"></span>Geography</h3>
+              <span class="text-[12px] font-bold text-[#0F5243]">Classes 6 to 12</span>
+              <ul class="list-disc pl-4 text-[13px] font-medium text-slate-500 space-y-1 flex-1"><li>Earth, globe and latitudes</li><li>Landforms and rivers</li><li>Climate and seasons</li></ul>
+              <button type="button" onclick="tryPfSubject('geo')" class="text-left pt-2 text-[13px] font-extrabold text-[#0F5243] hover:text-[#FF5E1A] cursor-pointer">Try the 3D demo ↑</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all">
+            <div class="h-32" style="background:#E3F1EA" data-pf-art="math"></div>
+            <div class="p-4 flex flex-col gap-2 flex-1">
+              <h3 class="flex items-center gap-2 text-[17px] font-extrabold text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-[#09533E]"></span>Maths</h3>
+              <span class="text-[12px] font-bold text-[#0F5243]">Classes 6 to 12</span>
+              <ul class="list-disc pl-4 text-[13px] font-medium text-slate-500 space-y-1 flex-1"><li>Shapes and solids in 3D</li><li>Graphs and coordinates</li><li>Trigonometry and angles</li></ul>
+              <button type="button" onclick="tryPfSubject('math')" class="text-left pt-2 text-[13px] font-extrabold text-[#0F5243] hover:text-[#FF5E1A] cursor-pointer">Try the 3D demo ↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio: Your School Gets Its Own Lab -->
+    <section id="pf-school" class="premium-gradient text-white py-14">
+      <div class="max-w-[1180px] mx-auto px-5 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+        <div class="space-y-4">
+          <h2 class="text-[28px] sm:text-[36px] font-extrabold leading-tight">Your school gets its own lab</h2>
+          <p class="text-[16px] leading-relaxed text-emerald-100/90 max-w-lg">Every school or college gets a private link with its own name and logo, and one secure school login. Licensed for one year, renew whenever you like.</p>
+          <ul class="space-y-2.5 text-[15px] font-semibold text-emerald-50 pt-1">
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-xs flex items-center justify-center shrink-0">✓</span>Your own link, like srividya.vibhismartlab.com</li>
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-xs flex items-center justify-center shrink-0">✓</span>School name and logo on every screen</li>
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-xs flex items-center justify-center shrink-0">✓</span>One school login for all your teachers</li>
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-xs flex items-center justify-center shrink-0">✓</span>Telugu and English medium</li>
+          </ul>
+          <button type="button" onclick="openPortalDemo('Home'); setTimeout(()=>{const el=document.getElementById('school-setup'); if(el) el.scrollIntoView({behavior:'smooth'});}, 180);" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0F5243] hover:bg-orange-50 hover:text-[#FF5E1A] font-bold text-sm shadow-md cursor-pointer transition-colors">
+            <span>Customize School Name &amp; Logo →</span>
+          </button>
+        </div>
+        <div class="bg-white text-slate-800 rounded-[22px] overflow-hidden shadow-2xl">
+          <div class="bg-[#EAF7F2] px-4 py-3 border-b border-teal-100">
+            <span id="pfBrowserUrl" class="block bg-white rounded-full px-4 py-2 text-[13.5px] font-semibold text-slate-500 border border-teal-100 truncate">srividya.vibhismartlab.com</span>
+          </div>
+          <div class="p-6 flex items-center gap-4">
+            <div id="pfBrowserLogo" class="w-14 h-14 rounded-2xl bg-[#0F5243] text-white flex items-center justify-center font-extrabold text-xl overflow-hidden shrink-0">SV</div>
+            <div class="min-w-0">
+              <div id="pfBrowserName" class="text-[20px] font-extrabold text-slate-800 truncate">Sri Vidya High School</div>
+              <div id="pfBrowserMeta" class="text-[13.5px] font-medium text-slate-500">Class 8 · Biology Lab</div>
+            </div>
+          </div>
+          <div class="px-6 pb-4 flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#D1FAE5] text-[#0F5243] text-[12px] font-bold">Licensed till 31 Dec 2027</span>
+            <span id="pfBrowserPlan" class="px-3 py-1 rounded-full bg-[#FFF7ED] text-[#FF5E1A] border border-orange-200/80 text-[12px] font-bold">Standard plan</span>
+          </div>
+          <div class="px-6 pb-5 text-[12px] text-slate-400 font-medium">Sample school, for illustration only.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio: Classroom Devices -->
+    <section class="py-14">
+      <div class="max-w-[1180px] mx-auto px-5 space-y-7">
+        <h2 class="text-[28px] sm:text-[34px] font-extrabold text-slate-800 tracking-tight">Runs on what your classroom already has</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-[18px] p-5 border border-slate-200/80 shadow-card space-y-2">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0F5243" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <b class="block text-[17px] text-slate-800">Projector</b>
+            <span class="block text-[14px] text-slate-500">Show the 3D model to the whole class.</span>
+          </div>
+          <div class="bg-white rounded-[18px] p-5 border border-slate-200/80 shadow-card space-y-2">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1AA6A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M7 21h10M9 17l-1 4M15 17l1 4"/></svg>
+            <b class="block text-[17px] text-slate-800">Smart board</b>
+            <span class="block text-[14px] text-slate-500">Works on interactive flat panels with touch.</span>
+          </div>
+          <div class="bg-white rounded-[18px] p-5 border border-slate-200/80 shadow-card space-y-2">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF5E1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>
+            <b class="block text-[17px] text-slate-800">Laptop and lab PCs</b>
+            <span class="block text-[14px] text-slate-500">Teachers log in once with the school login.</span>
+          </div>
+          <div class="bg-white rounded-[18px] p-5 border border-slate-200/80 shadow-card space-y-2">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#12304F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            <b class="block text-[17px] text-slate-800">Tablet and phone</b>
+            <span class="block text-[14px] text-slate-500">Revise at home on any browser.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio Footer (Last "Request demo" button REMOVED as requested) -->
+    <footer class="bg-[#09533E] text-emerald-100/90 py-8 mt-auto">
+      <div class="max-w-[1180px] mx-auto px-5 flex flex-wrap items-center justify-between gap-4 text-[14px]">
+        <span class="font-semibold">Vibhi Smart Lab · A VibhillionAI product</span>
+        <div class="flex items-center gap-6 font-bold text-[#FF5E1A]">
+          <button type="button" onclick="openPortalDemo('Home'); setTimeout(()=>{const el=document.getElementById('school-plans'); if(el) el.scrollIntoView({behavior:'smooth'});}, 180);" class="hover:underline cursor-pointer">Pricing</button>
+          <button type="button" onclick="openPortalDemo('Home')" class="hover:underline cursor-pointer">School login</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       FULL INTERACTIVE PORTAL VIEW (previous complete output — hidden initially,
+       opened immediately when clicking any "Watch our demo" button)
+       ===================================================================== -->
   <div id="mobileOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity" onclick="toggleMobileSidebar()"></div>
 
-  <div id="captureRoot" class="min-h-screen flex bg-[#F8FAFC]">
+  <div id="captureRoot" class="hidden min-h-screen flex bg-[#F8FAFC]">
     <!-- Sidebar -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[248px] bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 overflow-y-auto">
       <div>
@@ -200,6 +554,10 @@
       </div>
 
       <div class="px-3.5 py-4 mt-4 border-t border-slate-100 space-y-1">
+        <button onclick="openPortfolioView()" class="w-full flex items-center gap-3 px-3 py-2 text-[13.5px] font-bold text-[#0F5243] bg-teal-50/70 hover:bg-teal-100/80 rounded-xl transition-colors cursor-pointer">
+          <svg class="w-[18px] h-[18px] text-[#0F5243]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>Back to Home</span>
+        </button>
         <button onclick="navigateTo('Settings')" class="w-full flex items-center gap-3 px-3 py-2 text-[13.5px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
           <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>Settings</span>
@@ -732,6 +1090,8 @@
     };
 
     const state = {
+      appView: 'portfolio',
+      pfSubject: 'bio',
       activeNav: 'Home',
       classMenuOpen: false,
       classSelectedInMenu: false,
@@ -1020,6 +1380,90 @@
           avatarEl.innerHTML = DEFAULT_AVATAR_SVG;
         }
       }
+      updatePortfolioBranding();
+    }
+
+    function updatePortfolioBranding() {
+      const displaySchool = state.schoolName || 'Sri Vidya High School';
+      const displaySlug = getSchoolSlug(state.schoolName, state.schoolCode);
+      const u = document.getElementById('pfBrowserUrl');
+      const l = document.getElementById('pfBrowserLogo');
+      const n = document.getElementById('pfBrowserName');
+      const m = document.getElementById('pfBrowserMeta');
+      const p = document.getElementById('pfBrowserPlan');
+      if (u) u.textContent = `${displaySlug}.vibhismartlab.com`;
+      if (n) n.textContent = displaySchool;
+      if (m) m.textContent = `Class ${state.selectedClass} · ${state.selectedSubject} Lab · ${state.schoolBoard}`;
+      if (p) p.textContent = state.schoolPlan || 'Standard plan';
+      if (l) {
+        if (state.schoolLogo) {
+          l.innerHTML = `<img src="${state.schoolLogo}" alt="${escHtml(displaySchool)} logo" class="w-full h-full object-cover" />`;
+          l.className = 'w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0';
+        } else {
+          l.textContent = getSchoolInitials(displaySchool);
+          l.className = 'w-14 h-14 rounded-2xl bg-[#0F5243] text-white flex items-center justify-center font-extrabold text-xl overflow-hidden shrink-0';
+        }
+      }
+    }
+
+    function hydratePortfolioArt() {
+      document.querySelectorAll('[data-pf-art]').forEach(el => {
+        el.innerHTML = getFolderFallbackSVG(el.getAttribute('data-pf-art'));
+      });
+    }
+
+    function togglePfMenu(open) {
+      document.body.classList.toggle('pf-open', open);
+    }
+
+    function openPortalDemo(targetNav = 'Home') {
+      togglePfMenu(false);
+      state.appView = 'portal';
+      const pf = document.getElementById('portfolioView');
+      const pr = document.getElementById('captureRoot');
+      if (pf) pf.classList.add('hidden');
+      if (pr) pr.classList.remove('hidden');
+      if (targetNav) navigateTo(targetNav);
+      else renderMain();
+      window.scrollTo(0, 0);
+      setTimeout(() => {
+        hydrateSnapshotSlots();
+        mountActive3DView();
+        if (window.VSL3D) window.VSL3D.resize();
+      }, 40);
+    }
+
+    function openPortfolioView() {
+      const modal = document.getElementById('labModal');
+      if (modal && !modal.classList.contains('hidden')) closeLabModal();
+      state.appView = 'portfolio';
+      const pf = document.getElementById('portfolioView');
+      const pr = document.getElementById('captureRoot');
+      if (pr) pr.classList.add('hidden');
+      if (pf) pf.classList.remove('hidden');
+      updatePortfolioBranding();
+      window.scrollTo(0, 0);
+      setTimeout(() => {
+        mountActive3DView();
+        if (window.VSL3D) window.VSL3D.resize();
+      }, 40);
+    }
+
+    function switchPf3D(subjKey) {
+      state.pfSubject = subjKey;
+      document.querySelectorAll('.pf-tab').forEach(btn => {
+        const on = btn.dataset.s === subjKey;
+        btn.className = on
+          ? 'pf-tab px-3.5 py-2 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 cursor-pointer bg-[#0F5243] border-[#0F5243] text-white'
+          : 'pf-tab px-3.5 py-2 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-[#0F5243]';
+      });
+      mountActive3DView();
+    }
+
+    function tryPfSubject(subjKey) {
+      switchPf3D(subjKey);
+      const top = document.getElementById('pf-top');
+      if (top) top.scrollIntoView({ behavior: 'smooth' });
     }
 
     function renderMain() {
@@ -2716,8 +3160,19 @@
     function syncFromHash() {
       const currentHash = window.location.hash;
       if (!currentHash) return;
+      if (currentHash === '#demo' || currentHash === '#portal') {
+        openPortalDemo('Home');
+        return;
+      }
       const matched = DIRECT_PAGE_LINKS.find(item => item.hash === currentHash);
-      if (matched) applyPageConfig(matched.config);
+      if (matched) {
+        state.appView = 'portal';
+        const pf = document.getElementById('portfolioView');
+        const pr = document.getElementById('captureRoot');
+        if (pf) pf.classList.add('hidden');
+        if (pr) pr.classList.remove('hidden');
+        applyPageConfig(matched.config);
+      }
     }
 
     function toggleMode() {
@@ -2756,6 +3211,22 @@
     /* Decide which single container currently gets the live Three.js WebGL renderer */
     function mountActive3DView() {
       if (!window.VSL3D) return;
+      if (state.appView === 'portfolio') {
+        const pfWrap = document.getElementById('pfStageWrap');
+        if (pfWrap) {
+          window.VSL3D.mount({
+            stage: pfWrap,
+            fallback: document.getElementById('pfFallback'),
+            infoName: document.getElementById('pfInfoName'),
+            infoDesc: document.getElementById('pfInfoDesc'),
+            partsBar: document.getElementById('pfParts'),
+            key: state.pfSubject || 'bio',
+            preset: state.pfSubject === 'phys' ? '45' : null,
+            compact: false
+          });
+        }
+        return;
+      }
       const modalOpen = !document.getElementById('labModal').classList.contains('hidden');
       if (modalOpen && currentModalTab === '3d') {
         const wrap = document.getElementById('labModalStageWrap');
@@ -2814,14 +3285,21 @@
       livePreviewSchoolBranding, handleSchoolLogoUpload, removeSchoolLogo,
       applyBottomSchoolSetup, copyShareableSchoolLink, resetBottomSchoolSetup,
       saveSchoolName, clearSchoolName, openNotifications, toggleMode, showToast,
+      togglePfMenu, openPortalDemo, openPortfolioView, switchPf3D, tryPfSubject,
       hydrateSnapshotSlots, mountActive3DView, SNAPSHOTS
     });
 
     window.addEventListener('hashchange', syncFromHash);
     window.addEventListener('DOMContentLoaded', () => {
       syncFromQueryParams();
+      hydratePortfolioArt();
+      updatePortfolioBranding();
       syncFromHash();
-      renderMain();
+      if (state.appView === 'portal') {
+        renderMain();
+      } else {
+        mountActive3DView();
+      }
     });
   </script>
 
