@@ -27,7 +27,6 @@ function App() {
 
     const ACTIVE_CLS = 'px-3 py-1.5 rounded-xl bg-[#0F5243] text-white text-[11.5px] font-bold cursor-pointer transition-all';
     const NORM_CLS = 'px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#0F5243] text-slate-700 text-[11.5px] font-bold cursor-pointer transition-all';
-    const ORANGE_CLS = 'px-3 py-1.5 rounded-xl bg-[#FF5E1A] hover:bg-orange-600 text-white text-[11.5px] font-bold cursor-pointer shadow-xs transition-all';
 
     const renderHeartControls = () => {
       const partsBar = document.getElementById('pfParts');
@@ -62,13 +61,7 @@ function App() {
       resetBtn.textContent = 'Reset view';
       resetBtn.onclick = () => heartViewerRef.current?.resetCamera();
 
-      const sandboxBtn = document.createElement('button');
-      sandboxBtn.type = 'button';
-      sandboxBtn.className = ORANGE_CLS;
-      sandboxBtn.textContent = 'Open GLB Sandbox';
-      sandboxBtn.onclick = () => setSandboxOpen(true);
-
-      partsBar.append(playBtn, spinBtn, resetBtn, sandboxBtn);
+      partsBar.append(playBtn, spinBtn, resetBtn);
     };
 
     const mountPfHeartGlb = () => {
@@ -80,7 +73,7 @@ function App() {
 
       stage.classList.remove('hidden');
       if (infoName) infoName.textContent = '3D Human Heart · Cardiac Motion (72 BPM)';
-      if (infoDesc) infoDesc.textContent = 'Drag to rotate, scroll to zoom, or open the local GLB Sandbox to load any .glb file.';
+      if (infoDesc) infoDesc.textContent = 'Drag to rotate and scroll or pinch to zoom.';
       renderHeartControls();
 
       if (!heartViewerRef.current) {

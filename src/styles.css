@@ -236,7 +236,7 @@ body {
       }
 
       header>div>div:last-child>button {
-        padding: 7px !important;
+        padding: 0 !important;
       }
 
       #mainContent {

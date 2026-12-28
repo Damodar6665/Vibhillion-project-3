@@ -40,7 +40,7 @@ export function initPortalApp() {
     const DIRECT_PAGE_LINKS = [
       { id: 'home', hash: '#home', config: { activeNav: 'Home', classMenuOpen: false, classSelectedInMenu: false, subjectsMenuOpen: false, selectedClass: 10, selectedSubject: 'Physics', viewStep: 'home' } },
       { id: 'class-names', hash: '#class-names', config: { activeNav: 'Home', classMenuOpen: true, classSelectedInMenu: false, subjectsMenuOpen: false, selectedClass: 10, selectedSubject: 'Physics', viewStep: 'class-list' } },
-      { id: 'class-options', hash: '#class-options', config: { activeNav: 'Home', classMenuOpen: true, classSelectedInMenu: true, subjectsMenuOpen: false, selectedClass: 10, selectedSubject: 'Physics', viewStep: 'class-options' } },
+      { id: 'class-options', hash: '#class-options', config: { activeNav: 'Home', classMenuOpen: true, classSelectedInMenu: true, subjectsMenuOpen: true, selectedClass: 10, selectedSubject: 'Physics', viewStep: 'subject-names' } },
       { id: 'subject-names', hash: '#subject-names', config: { activeNav: 'Home', classMenuOpen: true, classSelectedInMenu: true, subjectsMenuOpen: true, selectedClass: 10, selectedSubject: 'Physics', viewStep: 'subject-names' } },
       { id: 'physics', hash: '#physics', config: { activeNav: 'Physics', classMenuOpen: true, classSelectedInMenu: true, subjectsMenuOpen: true, selectedClass: 10, selectedSubject: 'Physics', viewStep: 'subject-diagrams' } },
       { id: 'chemistry', hash: '#chemistry', config: { activeNav: 'Chemistry', classMenuOpen: true, classSelectedInMenu: true, subjectsMenuOpen: true, selectedClass: 10, selectedSubject: 'Chemistry', viewStep: 'subject-diagrams' } },
@@ -351,6 +351,7 @@ export function initPortalApp() {
       activeNav: 'Home',
       classMenuOpen: false,
       classSelectedInMenu: false,
+      homeClassExpanded: false,
       subjectsMenuOpen: false,
       selectedSubject: 'Physics',
       selectedClass: 10,
@@ -730,6 +731,7 @@ export function initPortalApp() {
 
       if (state.viewStep !== 'home') {
         main.innerHTML = renderOptionStepSection();
+        hydrateSnapshotSlots();
         mountActive3DView();
         return;
       }
@@ -838,9 +840,9 @@ export function initPortalApp() {
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
             ${CLASSES.map(c => {
-              const isSelected = state.classSelectedInMenu && state.selectedClass === c.num;
+              const isSelected = (state.homeClassExpanded || state.classSelectedInMenu) && state.selectedClass === c.num;
               return `
-                <button onclick="selectClass(${c.num})" class="bg-white rounded-2xl p-3.5 flex items-center gap-3.5 text-left transition-all cursor-pointer ${isSelected ? 'border-2 border-[#FF5E1A] shadow-md ring-2 ring-orange-500/10' : 'border border-slate-200/80 hover:border-slate-300 shadow-card hover:shadow-card-hover'}">
+                <button onclick="selectHomeClass(${c.num})" class="bg-white rounded-2xl p-3.5 flex items-center gap-3.5 text-left transition-all cursor-pointer ${isSelected ? 'border-2 border-[#FF5E1A] shadow-md ring-2 ring-orange-500/10' : 'border border-slate-200/80 hover:border-teal-300 shadow-card hover:shadow-card-hover'}">
                   <div class="w-11 h-11 rounded-xl ${c.iconBg} flex items-center justify-center shrink-0">
                     ${getClassIcon(c.iconType, c.iconColor)}
                   </div>
@@ -852,6 +854,7 @@ export function initPortalApp() {
               `;
             }).join('')}
           </div>
+          ${state.homeClassExpanded ? renderSubjectsPanel(true) : ''}
         </section>
 
         <!-- Subject 3D Modules + Popular Experiments -->
@@ -971,123 +974,6 @@ export function initPortalApp() {
         : `<span class="text-lg font-extrabold text-white">${escHtml(displayInitials)}</span>`;
 
       return `
-        <!-- 1. From Textbook to Practical, in Four Steps (added from vibhi-proto-by-venky.netlify.app) -->
-        <section id="how-it-works" class="pt-4 space-y-4">
-          <div class="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/70 text-[#0F5243] text-[11px] font-bold mb-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#FF5E1A]"></span> Simple Classroom Flow
-              </span>
-              <h2 class="text-[20px] sm:text-[22px] font-extrabold text-slate-800 tracking-tight">From textbook to practical, in four steps</h2>
-            </div>
-            <span class="text-xs font-semibold text-slate-500">NCERT &amp; SCERT aligned · Telugu &amp; English medium</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all flex flex-col">
-              <div class="h-32 flex items-center justify-center p-2" style="background:#DDF3EC">
-                <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                  <ellipse cx="120" cy="114" rx="84" ry="6" fill="#0B2B26" opacity=".08"/>
-                  <path d="M120 38C100 28 62 28 40 36V102C62 94 100 94 120 104Z" fill="#fff" stroke="#0F5243" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M120 38C140 28 178 28 200 36V102C178 94 140 94 120 104Z" fill="#fff" stroke="#0F5243" stroke-width="3" stroke-linejoin="round"/>
-                  <path class="an-draw" style="--l:50;animation-delay:0s" d="M54 50 H104" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
-                  <path class="an-draw" style="--l:50;animation-delay:.15s" d="M54 60 H104" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
-                  <path class="an-draw" style="--l:50;animation-delay:.3s" d="M54 70 H104" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
-                  <path class="an-draw" style="--l:50;animation-delay:.45s" d="M54 80 H98" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
-                  <circle cx="160" cy="56" r="11" fill="#DDF3EC" stroke="#0F5243" stroke-width="2.5"/><circle cx="163" cy="54" r="4" fill="#0F5243"/>
-                  <path class="an-draw" style="--l:46;animation-delay:.6s" d="M136 74 H184" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
-                  <path class="an-draw" style="--l:46;animation-delay:.75s" d="M136 83 H176" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round" fill="none"/>
-                  <path d="M112 36V64L119 58L126 64V36Z" fill="#FF5E1A"/>
-                  <g class="an-float"><path d="M196 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FF5E1A"/></g>
-                </svg>
-              </div>
-              <div class="p-4 space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full bg-[#0F5243] text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-                  <h3 class="text-[15px] font-extrabold text-slate-800">Learn</h3>
-                </div>
-                <p class="text-[12.5px] font-medium text-slate-500">Short notes taken straight from the textbook chapter.</p>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all flex flex-col">
-              <div class="h-32 flex items-center justify-center p-2" style="background:#D6EFF0">
-                <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                  <g transform="translate(120 66)"><ellipse rx="70" ry="22" fill="none" stroke="#1AA6A0" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/></g>
-                  <g class="an-float">
-                    <polygon points="120,34 149,50 120,66 91,50" fill="#CCFBF1" stroke="#0B2B26" stroke-width="2" stroke-linejoin="round"/>
-                    <polygon points="91,50 120,66 120,100 91,84" fill="#1AA6A0" stroke="#0B2B26" stroke-width="2" stroke-linejoin="round"/>
-                    <polygon points="120,66 149,50 149,84 120,100" fill="#0F5243" stroke="#0B2B26" stroke-width="2" stroke-linejoin="round"/>
-                    <circle cx="105" cy="75" r="4" fill="#fff" opacity=".85"/>
-                  </g>
-                  <g transform="translate(120 66)"><circle class="an-orb" r="7" fill="#FF5E1A" stroke="#fff" stroke-width="2"/></g>
-                  <rect x="168" y="14" width="54" height="22" rx="11" fill="#FF5E1A"/>
-                  <text x="195" y="29" text-anchor="middle" font-weight="800" font-size="12" fill="#FFFFFF">360°</text>
-                  <g class="an-spin"><path d="M30 30a14 14 0 0 1 24 -6" fill="none" stroke="#12304F" stroke-width="3" stroke-linecap="round"/><path d="M54 24l-1 -8 -7 4z" fill="#12304F"/></g>
-                </svg>
-              </div>
-              <div class="p-4 space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full bg-[#0F5243] text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
-                  <h3 class="text-[15px] font-extrabold text-slate-800">See</h3>
-                </div>
-                <p class="text-[12.5px] font-medium text-slate-500">Rotate, zoom and cut open labelled 3D models.</p>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all flex flex-col">
-              <div class="h-32 flex items-center justify-center p-2" style="background:#FFF3E8">
-                <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                  <defs><clipPath id="clipFlaskStep"><path d="M108 24H132V52L166 100Q170 108 160 108H80Q70 108 74 100L108 52Z"/></clipPath></defs>
-                  <ellipse cx="120" cy="114" rx="62" ry="5" fill="#0B2B26" opacity=".1"/>
-                  <path d="M108 24H132V52L166 100Q170 108 160 108H80Q70 108 74 100L108 52Z" fill="#fff" fill-opacity=".8"/>
-                  <g clip-path="url(#clipFlaskStep)">
-                    <g class="an-wave"><path d="M20 74q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V120H20Z" fill="#FF5E1A"/></g>
-                    <circle class="an-bub" cx="104" cy="102" r="4" fill="#fff" style="animation-delay:0s"/>
-                    <circle class="an-bub" cx="122" cy="102" r="5" fill="#fff" style="animation-delay:.8s"/>
-                    <circle class="an-bub" cx="138" cy="102" r="3.5" fill="#fff" style="animation-delay:1.5s"/>
-                  </g>
-                  <path d="M108 24H132V52L166 100Q170 108 160 108H80Q70 108 74 100L108 52Z" fill="none" stroke="#12304F" stroke-width="3.5" stroke-linejoin="round"/>
-                  <path d="M104 24H136" stroke="#12304F" stroke-width="4" stroke-linecap="round"/>
-                  <g class="an-float"><path d="M184 40v14M177 47h14" stroke="#1AA6A0" stroke-width="4" stroke-linecap="round"/></g>
-                </svg>
-              </div>
-              <div class="p-4 space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full bg-[#FF5E1A] text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-                  <h3 class="text-[15px] font-extrabold text-slate-800">Do</h3>
-                </div>
-                <p class="text-[12.5px] font-medium text-slate-500">Virtual practicals with steps and observation tables.</p>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-[20px] border border-slate-200/80 shadow-card hover:shadow-card-hover overflow-hidden transition-all flex flex-col">
-              <div class="h-32 flex items-center justify-center p-2" style="background:#DCE6F2">
-                <svg viewBox="0 0 240 130" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                  <ellipse cx="120" cy="120" rx="64" ry="5" fill="#0B2B26" opacity=".1"/>
-                  <rect x="56" y="14" width="128" height="100" rx="13" fill="#fff" stroke="#12304F" stroke-width="3"/>
-                  <rect x="70" y="26" width="62" height="8" rx="4" fill="#12304F"/>
-                  <rect x="70" y="40" width="96" height="5" rx="2.5" fill="#12304F" opacity=".2"/>
-                  <circle cx="80" cy="64" r="6.5" fill="#fff" stroke="#12304F" stroke-width="2.5"/><rect x="94" y="61" width="66" height="6" rx="3" fill="#12304F" opacity=".28"/>
-                  <rect class="an-hl" x="68" y="73" width="108" height="18" rx="9" fill="#DDF3EC"/>
-                  <circle cx="80" cy="82" r="6.5" fill="#FF5E1A" stroke="#12304F" stroke-width="2.5"/>
-                  <path d="M76.6 82.5l3 3l5 -6.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  <rect x="94" y="79" width="72" height="6" rx="3" fill="#12304F" opacity=".28"/>
-                  <circle cx="80" cy="100" r="6.5" fill="#fff" stroke="#12304F" stroke-width="2.5"/><rect x="94" y="97" width="66" height="6" rx="3" fill="#12304F" opacity=".28"/>
-                  <g class="an-pop"><circle cx="186" cy="26" r="16" fill="#FF5E1A" stroke="#fff" stroke-width="3"/><polygon points="186,17 188.6,23.2 195.3,23.7 190.2,28.1 191.8,34.6 186,31.1 180.2,34.6 181.8,28.1 176.7,23.7 183.4,23.2" fill="#FFF7ED"/></g>
-                </svg>
-              </div>
-              <div class="p-4 space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full bg-[#0F5243] text-white text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
-                  <h3 class="text-[15px] font-extrabold text-slate-800">Test</h3>
-                </div>
-                <p class="text-[12.5px] font-medium text-slate-500">Chapter MCQs with instant feedback for every student.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <!-- 2. High-Impact Trust Stats Strip (School Attraction) -->
         <section class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           ${[
@@ -1227,7 +1113,7 @@ export function initPortalApp() {
             <h2 class="text-[20px] sm:text-[22px] font-extrabold text-slate-800 tracking-tight">Runs on what your classroom already has</h2>
             <p class="text-xs sm:text-[13px] font-medium text-slate-500 mt-0.5">No special VR headsets or lab hardware required — just open the link in Chrome or Edge.</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card hover:border-teal-200 transition-all space-y-2.5">
               <div class="w-11 h-11 rounded-xl bg-teal-50 text-[#0F5243] flex items-center justify-center">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
@@ -1248,13 +1134,6 @@ export function initPortalApp() {
               </div>
               <div class="text-[15px] font-extrabold text-slate-800">Laptop &amp; lab PCs</div>
               <p class="text-[12.5px] font-medium text-slate-500">Teachers sign in once with a single school login for all classes.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card hover:border-slate-300 transition-all space-y-2.5">
-              <div class="w-11 h-11 rounded-xl bg-slate-100 text-[#12304F] flex items-center justify-center">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>
-              </div>
-              <div class="text-[15px] font-extrabold text-slate-800">Tablet &amp; phone</div>
-              <p class="text-[12.5px] font-medium text-slate-500">Students can revise 3D models, notes, and MCQs at home on any browser.</p>
             </div>
           </div>
         </section>
@@ -1423,79 +1302,8 @@ export function initPortalApp() {
         `;
       }
 
-      if (state.viewStep === 'class-options') {
-        return `
-          <section class="bg-white rounded-[20px] p-4 sm:p-5 border border-orange-200/80 shadow-card space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <button onclick="navigateTo('Home')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors cursor-pointer">← Home</button>
-                <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#FF5E1A] text-[11px] font-bold">Class ${state.selectedClass}</span>
-                <h2 class="text-[16px] font-bold text-slate-800">Class ${state.selectedClass} Options</h2>
-              </div>
-              <span class="text-xs font-medium text-slate-400">Choose Subjects to view subject 3D modules</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <button onclick="openSubjectsList()" class="group rounded-2xl border-2 border-[#FF5E1A]/80 bg-orange-50/40 hover:bg-orange-50 p-4 text-left transition-all cursor-pointer flex items-center gap-3.5 shadow-2xs">
-                <div class="w-12 h-12 rounded-xl bg-[#FF5E1A] text-white flex items-center justify-center shrink-0 shadow-orange-glow">${getNavIcon('subjects', true)}</div>
-                <div class="flex-1">
-                  <div class="text-[14.5px] font-bold text-slate-800 group-hover:text-[#FF5E1A]">Subjects</div>
-                  <div class="text-xs font-medium text-slate-500">Physics, Chemistry, Biology, Math Lab &amp; Geography</div>
-                </div>
-                <span class="text-sm font-bold text-[#FF5E1A]">→</span>
-              </button>
-
-              <button onclick="navigateTo('3D Lab')" class="group rounded-2xl border border-slate-200/90 hover:border-teal-400 bg-slate-50/50 p-4 text-left transition-all cursor-pointer flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-teal-50 text-[#0F5243] flex items-center justify-center shrink-0">${getNavIcon('cube', false)}</div>
-                <div class="flex-1">
-                  <div class="text-[14px] font-bold text-slate-800">3D Lab Modules</div>
-                  <div class="text-xs font-medium text-slate-500">Class ${state.selectedClass} interactive models</div>
-                </div>
-                <span class="text-xs font-bold text-slate-400 group-hover:text-[#0F5243]">→</span>
-              </button>
-
-              <button onclick="navigateTo('Quizzes')" class="group rounded-2xl border border-slate-200/90 hover:border-teal-400 bg-slate-50/50 p-4 text-left transition-all cursor-pointer flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">${getNavIcon('check', false)}</div>
-                <div class="flex-1">
-                  <div class="text-[14px] font-bold text-slate-800">Class Quizzes</div>
-                  <div class="text-xs font-medium text-slate-500">Chapter-wise MCQ assessments</div>
-                </div>
-                <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-700">→</span>
-              </button>
-            </div>
-          </section>
-        `;
-      }
-
       if (state.viewStep === 'subject-names') {
-        return `
-          <section class="bg-white rounded-[20px] p-4 sm:p-5 border border-teal-200/80 shadow-card space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <button onclick="selectSidebarClass(${state.selectedClass})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors cursor-pointer">← Class ${state.selectedClass}</button>
-                <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0F5243] text-[11px] font-bold">Class ${state.selectedClass} • Subjects</span>
-                <h2 class="text-[16px] font-bold text-slate-800">Choose a Subject</h2>
-              </div>
-              <span class="text-xs font-medium text-slate-400">Click any subject to view its 3D models &amp; chapter</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              ${SUBJECT_SUBITEMS.map(sub => `
-                <button onclick="navigateTo('${sub.id}')" class="group rounded-2xl border border-slate-200/90 hover:border-[#FF5E1A] bg-slate-50/50 hover:bg-orange-50/40 p-3 text-left shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col gap-2.5">
-                  <div class="w-full h-24 rounded-xl overflow-hidden border border-teal-100">${renderCardPreview(sub.id, 0)}</div>
-                  <div class="flex items-center justify-between px-0.5">
-                    <div class="flex items-center gap-2">
-                      <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center shrink-0">${getNavIcon(sub.icon, false)}</span>
-                      <div>
-                        <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#FF5E1A]">${sub.label}</div>
-                        <div class="text-[10.5px] font-medium text-slate-400">Class ${state.selectedClass}</div>
-                      </div>
-                    </div>
-                    <span class="text-xs font-bold text-[#FF5E1A]">→</span>
-                  </div>
-                </button>
-              `).join('')}
-            </div>
-          </section>
-        `;
+        return renderSubjectsPanel(false);
       }
 
       if (state.viewStep === 'subject-diagrams') {
@@ -1822,13 +1630,69 @@ export function initPortalApp() {
       renderMain();
     }
 
+    function renderSubjectsPanel(inlineOnHome = false) {
+      return `
+        <section class="bg-white rounded-[22px] p-4 sm:p-5 border ${inlineOnHome ? 'border-teal-200/90 shadow-md ring-1 ring-teal-500/10' : 'border-teal-200/80 shadow-card'} space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              ${inlineOnHome
+                ? `<button onclick="closeHomeClassSubjects()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors cursor-pointer">✕ Close</button>`
+                : `<button onclick="navigateTo('Home')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors cursor-pointer">← Home</button>`}
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200/70 text-[#0F5243] text-[11px] font-bold">Class ${state.selectedClass} • Subjects</span>
+              <h2 class="text-[16px] sm:text-[17px] font-extrabold text-slate-800 tracking-tight">Choose a Subject</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${CLASSES.map(c => `
+                <button onclick="${inlineOnHome ? `selectHomeClass(${c.num})` : `selectSidebarClass(${c.num})`}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${state.selectedClass === c.num ? 'bg-[#0F5243] text-white shadow-2xs' : 'bg-slate-100 text-slate-500 hover:bg-teal-50 hover:text-[#0F5243]'}">C${c.num}</button>
+              `).join('')}
+              <span class="hidden xl:inline text-[11.5px] font-medium text-slate-400 pl-2">Click any subject to view its 3D models</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            ${SUBJECT_SUBITEMS.map(sub => `
+              <button onclick="navigateTo('${sub.id}')" class="group rounded-2xl border border-slate-200/90 hover:border-[#FF5E1A] bg-gradient-to-b from-slate-50/70 to-white hover:from-orange-50/40 hover:to-white p-3 text-left shadow-2xs hover:shadow-card-hover hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col gap-2.5">
+                <div class="w-full h-24 rounded-xl overflow-hidden border border-teal-100/90 bg-[#EAF7F2] stage-bg">${renderCardPreview(sub.id, 0)}</div>
+                <div class="flex items-center justify-between px-0.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-white border border-slate-200/80 group-hover:border-orange-200 flex items-center justify-center shrink-0 transition-colors">${getNavIcon(sub.icon, false)}</span>
+                    <div class="min-w-0">
+                      <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#FF5E1A] truncate transition-colors">${sub.label}</div>
+                      <div class="text-[10.5px] font-semibold text-slate-400">Class ${state.selectedClass} · 3D Lab</div>
+                    </div>
+                  </div>
+                  <span class="text-sm font-bold text-[#FF5E1A] group-hover:translate-x-0.5 transition-transform shrink-0">→</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
     function selectSidebarClass(classNum) {
       state.selectedClass = classNum;
       state.classSelectedInMenu = true;
       state.classMenuOpen = true;
-      state.subjectsMenuOpen = false;
-      state.viewStep = 'class-options';
+      state.subjectsMenuOpen = true;
+      state.homeClassExpanded = false;
+      state.viewStep = 'subject-names';
       renderMain();
+    }
+
+    function selectHomeClass(classNum) {
+      state.selectedClass = classNum;
+      state.classSelectedInMenu = true;
+      state.homeClassExpanded = true;
+      state.viewStep = 'home';
+      renderMain();
+      hydrateSnapshotSlots();
+    }
+
+    function closeHomeClassSubjects() {
+      state.homeClassExpanded = false;
+      state.classSelectedInMenu = false;
+      renderMain();
+      hydrateSnapshotSlots();
     }
 
     function openSubjectsList() {
@@ -1841,7 +1705,7 @@ export function initPortalApp() {
 
     function toggleSubjectsMenu() {
       state.subjectsMenuOpen = !state.subjectsMenuOpen;
-      state.viewStep = state.subjectsMenuOpen ? 'subject-names' : 'class-options';
+      state.viewStep = 'subject-names';
       renderMain();
     }
 
@@ -1857,6 +1721,7 @@ export function initPortalApp() {
       } else if (navId === 'Home') {
         state.classMenuOpen = false;
         state.classSelectedInMenu = false;
+        state.homeClassExpanded = false;
         state.subjectsMenuOpen = false;
         state.viewStep = 'home';
       } else {
@@ -2546,7 +2411,8 @@ export function initPortalApp() {
 
     /* Expose globals for inline handlers */
     Object.assign(window, {
-      toggleMobileSidebar, toggleClassMenu, selectSidebarClass, openSubjectsList,
+      toggleMobileSidebar, toggleClassMenu, selectSidebarClass, selectHomeClass,
+      closeHomeClassSubjects, openSubjectsList,
       toggleSubjectsMenu, navigateTo, selectClass, selectSubject, switchHero3D,
       switchStudioSubject, handleSearch, openLabModal, closeLabModal, switchModalTab,
       togglePresentMode, toggleBookmark, answerModalQuiz, nextModalQuiz,
