@@ -29,7 +29,6 @@ export function initPortalApp() {
     const NAV_ITEMS = [
       { id: 'Home', label: 'Home', icon: 'home' },
       { id: 'ClassHierarchy', label: 'Class', icon: 'class', expandable: true },
-      { id: '3D Lab', label: '3D Lab', icon: 'cube' },
       { id: 'AI Tutor', label: 'AI Tutor', icon: 'chat' },
       { id: 'Quizzes', label: 'Quizzes', icon: 'check' },
       { id: 'My Progress', label: 'My Progress', icon: 'progress' },
@@ -1232,27 +1231,6 @@ export function initPortalApp() {
               <p class="text-xs sm:text-[13.5px] font-medium text-[#0F5243]/80 mt-1">Test interactive 3D labs in your real classrooms with your school name &amp; logo before paying.</p>
             </div>
             <button onclick="openPlanDemo('pilot')" class="px-6 py-3 rounded-xl bg-[#FF5E1A] hover:bg-orange-600 text-white text-[13.5px] font-bold shadow-orange-glow cursor-pointer transition-all shrink-0">Book Free Pilot →</button>
-          </div>
-        </section>
-
-        <!-- 7. Quick FAQ for Schools -->
-        <section class="bg-white rounded-[20px] p-5 border border-slate-200/80 shadow-card space-y-3">
-          <h2 class="text-[17px] font-extrabold text-slate-800">Questions schools ask</h2>
-          <div class="divide-y divide-slate-100">
-            ${[
-              ['Do we need any special hardware or VR headsets?', 'No. VibhillionAI Science Lab runs directly inside Chrome or Edge on your existing projector, smart board, laptop, tablet, or phone.'],
-              ['Can we display our own school name and logo?', 'Yes! Use the School Branding Setup above to upload your logo and set your school name. It instantly updates the header, preview card, and projector Present Mode.'],
-              ['Is the syllabus aligned with AP/TS SCERT and NCERT?', 'Yes. Chapters cover Physics, Chemistry, Biology, Geography, and Maths aligned with state SCERT and CBSE/NCERT topics, with bilingual support.'],
-              ['How does the free 1-month pilot work?', 'We share a personalized portal link with your school branding so teachers can try the 3D models, practicals, and quizzes in class for 30 days.']
-            ].map(([q, a]) => `
-              <details class="vsl-faq py-3 group">
-                <summary class="flex items-center justify-between gap-3 text-[13.5px] font-bold text-slate-800 cursor-pointer list-none">
-                  <span>${q}</span>
-                  <svg class="w-4 h-4 text-[#FF5E1A] transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
-                </summary>
-                <p class="text-[12.5px] font-medium text-slate-500 mt-2 leading-relaxed pr-6">${a}</p>
-              </details>
-            `).join('')}
           </div>
         </section>
 
