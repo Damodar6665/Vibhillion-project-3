@@ -4,6 +4,8 @@ import { initPortalApp } from './legacy/app.js';
 import { init3DEngine } from './legacy/engine3d.js';
 import { createGlbViewer } from './lib/glbViewer.js';
 import GlbSandbox from './components/GlbSandbox.jsx';
+import ScienceGuidePage from './components/ScienceGuidePage.jsx';
+import SchoolBrandingGuidePage from './components/SchoolBrandingGuidePage.jsx';
 
 const HEART_GLB_URL = './models/VibhillionAI-Heart-Cardiac-Motion.glb';
 
@@ -11,9 +13,44 @@ function App() {
   const mountRef = useRef(null);
   const heartViewerRef = useRef(null);
   const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(() => window.location.hash === '#how-it-works');
+  const [brandingGuideOpen, setBrandingGuideOpen] = useState(() => window.location.hash === '#school-branding-guide');
 
   const handleCloseSandbox = useCallback(() => {
     setSandboxOpen(false);
+  }, []);
+
+  const handleBackFromGuide = useCallback(() => {
+    setGuideOpen(false);
+    setBrandingGuideOpen(false);
+    if (window.location.hash === '#how-it-works' || window.location.hash === '#school-branding-guide') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo(0, 0);
+    setTimeout(() => {
+      window.mountActive3DView?.();
+    }, 50);
+  }, []);
+
+  const handleOpenDemoFromGuide = useCallback(() => {
+    setGuideOpen(false);
+    setBrandingGuideOpen(false);
+    if (window.location.hash === '#how-it-works' || window.location.hash === '#school-branding-guide') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setTimeout(() => {
+      window.openPortalDemo?.('Home');
+    }, 30);
+  }, []);
+
+  const handleOpenSetupFromGuide = useCallback(() => {
+    setBrandingGuideOpen(false);
+    if (window.location.hash === '#school-branding-guide') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setTimeout(() => {
+      window.openPortalDemo?.('Settings');
+    }, 30);
   }, []);
 
   useEffect(() => {
@@ -120,8 +157,30 @@ function App() {
     };
 
     window.openGlbSandbox = () => setSandboxOpen(true);
+    window.openScienceGuidePage = () => {
+      setBrandingGuideOpen(false);
+      setGuideOpen(true);
+      if (window.location.hash !== '#how-it-works') {
+        window.history.pushState(null, '', '#how-it-works');
+      }
+      window.scrollTo(0, 0);
+    };
+    window.openSchoolBrandingGuidePage = () => {
+      setGuideOpen(false);
+      setBrandingGuideOpen(true);
+      if (window.location.hash !== '#school-branding-guide') {
+        window.history.pushState(null, '', '#school-branding-guide');
+      }
+      window.scrollTo(0, 0);
+    };
     window.mountPfHeartGlb = mountPfHeartGlb;
     window.hidePfHeartGlb = hidePfHeartGlb;
+
+    const onGuideHashChange = () => {
+      setGuideOpen(window.location.hash === '#how-it-works');
+      setBrandingGuideOpen(window.location.hash === '#school-branding-guide');
+    };
+    window.addEventListener('hashchange', onGuideHashChange);
 
     mountNode.innerHTML = bodyMarkup;
     initPortalApp();
@@ -135,16 +194,32 @@ function App() {
         heartViewerRef.current.dispose();
         heartViewerRef.current = null;
       }
+      window.removeEventListener('hashchange', onGuideHashChange);
       delete window.openGlbSandbox;
+      delete window.openScienceGuidePage;
+      delete window.openSchoolBrandingGuidePage;
       delete window.mountPfHeartGlb;
       delete window.hidePfHeartGlb;
       mountNode.replaceChildren();
     };
   }, []);
 
+  const anyGuideOpen = guideOpen || brandingGuideOpen;
+
   return (
     <>
-      <div ref={mountRef} />
+      <div ref={mountRef} className={anyGuideOpen ? 'hidden' : ''} />
+      <ScienceGuidePage
+        isOpen={guideOpen}
+        onBack={handleBackFromGuide}
+        onOpenDemo={handleOpenDemoFromGuide}
+      />
+      <SchoolBrandingGuidePage
+        isOpen={brandingGuideOpen}
+        onBack={handleBackFromGuide}
+        onOpenDemo={handleOpenDemoFromGuide}
+        onOpenSetup={handleOpenSetupFromGuide}
+      />
       <GlbSandbox isOpen={sandboxOpen} onClose={handleCloseSandbox} />
     </>
   );

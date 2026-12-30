@@ -602,6 +602,54 @@ export function initPortalApp() {
       return raw.slice(0, 22) || 'srividya';
     }
 
+    const DEFAULT_ATOM_LOGO_SVG = `<svg viewBox="0 0 48 48" class="w-10 h-10 text-[#FF5E1A] group-hover:rotate-12 transition-transform duration-300" fill="none"><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" stroke="currentColor" stroke-width="2.4"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" stroke="currentColor" stroke-width="2.4"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(90 24 24)" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="4" fill="#FF5E1A"/><circle cx="10" cy="16" r="2" fill="#FF5E1A"/><circle cx="38" cy="32" r="2" fill="#FF5E1A"/><circle cx="24" cy="5" r="2" fill="#FF5E1A"/></svg>`;
+
+    function applyBrandSpots(nameVal = state.schoolName, boardVal = state.schoolBoard) {
+      const cleanName = (nameVal || '').trim();
+      const sbLogo = document.getElementById('sidebarBrandLogo');
+      const sbName = document.getElementById('sidebarBrandName');
+      const sbSub = document.getElementById('sidebarBrandSub');
+      const heroBadge = document.getElementById('heroBoardBadge');
+      const heroHeading = document.getElementById('heroBrandHeading');
+      const heroLogoWrap = document.getElementById('heroBrandLogoWrap');
+
+      if (sbLogo) {
+        if (state.schoolLogo) {
+          sbLogo.innerHTML = `<img src="${state.schoolLogo}" alt="${escHtml(cleanName || 'School')} logo" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-white" />`;
+        } else if (cleanName) {
+          sbLogo.innerHTML = `<div class="w-10 h-10 rounded-xl bg-[#0F5243] text-white text-sm font-extrabold flex items-center justify-center shadow-xs">${escHtml(getSchoolInitials(cleanName))}</div>`;
+        } else {
+          sbLogo.innerHTML = DEFAULT_ATOM_LOGO_SVG;
+        }
+      }
+      if (sbName) {
+        sbName.textContent = cleanName || 'VibhillionAI';
+        sbName.className = cleanName
+          ? 'text-[15.5px] font-extrabold leading-tight tracking-tight text-slate-800 truncate'
+          : 'text-[19px] font-extrabold leading-tight tracking-tight text-slate-800 truncate';
+      }
+      if (sbSub) {
+        sbSub.textContent = cleanName ? `${boardVal || 'Science Lab'} • Science Lab` : 'Science Lab';
+      }
+      if (heroBadge) {
+        heroBadge.textContent = cleanName ? `${boardVal || 'AP SCERT'} Aligned` : 'NCERT & SCERT Aligned';
+      }
+      if (heroHeading) {
+        heroHeading.innerHTML = cleanName
+          ? `${escHtml(cleanName)}<br/><span class="text-[#FF5E1A] text-[24px] sm:text-[28px]">Science Lab</span>`
+          : 'VibhillionAI<br/>Science Lab';
+      }
+      if (heroLogoWrap) {
+        if (state.schoolLogo) {
+          heroLogoWrap.innerHTML = `<img src="${state.schoolLogo}" alt="${escHtml(cleanName || 'School')} logo" class="w-11 h-11 rounded-xl object-cover border border-white shadow-sm bg-white" />`;
+          heroLogoWrap.classList.remove('hidden');
+        } else {
+          heroLogoWrap.innerHTML = '';
+          heroLogoWrap.classList.add('hidden');
+        }
+      }
+    }
+
     function updateHeaderBranding() {
       const classLabelEl = document.getElementById('headerClassLabel');
       const greetEl = document.getElementById('headerGreeting');
@@ -636,6 +684,7 @@ export function initPortalApp() {
           avatarEl.innerHTML = DEFAULT_AVATAR_SVG;
         }
       }
+      applyBrandSpots(state.schoolName, state.schoolBoard);
       updatePortfolioBranding();
     }
 
@@ -746,10 +795,13 @@ export function initPortalApp() {
             <div class="lg:col-span-4 space-y-4">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 text-[#0F5243] text-xs font-bold tracking-wide shadow-2xs">
                 <span class="w-2 h-2 rounded-full bg-[#0F5243]"></span>
-                <span>${state.schoolName ? escHtml(state.schoolName) : 'NCERT &amp; SCERT Aligned'}</span>
+                <span id="heroBoardBadge">${state.schoolName ? `${escHtml(state.schoolBoard)} Aligned` : 'NCERT &amp; SCERT Aligned'}</span>
               </div>
-              <div>
-                <h1 class="text-3xl sm:text-[36px] font-extrabold text-[#0F5243] leading-[1.08] tracking-tight">VibhillionAI<br/>Science Lab</h1>
+              <div class="flex items-center gap-3">
+                <div id="heroBrandLogoWrap" class="${state.schoolLogo ? 'shrink-0' : 'hidden shrink-0'}">
+                  ${state.schoolLogo ? `<img src="${state.schoolLogo}" alt="${escHtml(state.schoolName || 'School')} logo" class="w-11 h-11 rounded-xl object-cover border border-white shadow-sm bg-white" />` : ''}
+                </div>
+                <h1 id="heroBrandHeading" class="text-3xl sm:text-[36px] font-extrabold text-[#0F5243] leading-[1.08] tracking-tight">${state.schoolName ? `${escHtml(state.schoolName)}<br/><span class="text-[#FF5E1A] text-[24px] sm:text-[28px]">Science Lab</span>` : 'VibhillionAI<br/>Science Lab'}</h1>
               </div>
               <p class="text-[13.5px] font-medium text-[#0F5243]/85 leading-relaxed max-w-[310px]">
                 Interactive 3D models, virtual practicals &amp; chapter MCQs ready for school projectors, smart boards, laptops &amp; tablets.
@@ -988,124 +1040,6 @@ export function initPortalApp() {
           `).join('')}
         </section>
 
-        <!-- 3. Your School Gets Its Own Lab + LIVE School Name & Logo Setup (Bottom UI Only) -->
-        <section id="school-setup" class="premium-gradient rounded-[24px] p-5 sm:p-8 text-white shadow-lg relative overflow-hidden">
-          <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-          <div class="absolute left-1/3 -bottom-16 w-56 h-56 rounded-full bg-[#FF5E1A]/15 blur-2xl pointer-events-none"></div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start relative z-10">
-            <!-- Left: Pitch + Live School Name & Logo Setup Card -->
-            <div class="lg:col-span-7 space-y-5">
-              <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-emerald-100 text-[11px] font-bold mb-2.5">
-                  🏫 School Branding Setup
-                </span>
-                <h2 class="text-2xl sm:text-[30px] font-extrabold leading-tight tracking-tight">Your school gets its own lab</h2>
-                <p class="text-[13.5px] sm:text-[14.5px] text-emerald-100/90 mt-2 leading-relaxed max-w-xl">
-                  Display your school’s own name and logo across the portal, header, and projector Present Mode. Set it up below and send a personalized link directly to any school.
-                </p>
-              </div>
-
-              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[13px] font-semibold text-emerald-50">
-                <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-[11px] flex items-center justify-center shrink-0">✓</span>Private link (e.g. srividya.vibhismartlab.com)</li>
-                <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-[11px] flex items-center justify-center shrink-0">✓</span>School name &amp; logo on every screen</li>
-                <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-[11px] flex items-center justify-center shrink-0">✓</span>One secure login for all teachers</li>
-                <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#FF5E1A] text-white text-[11px] flex items-center justify-center shrink-0">✓</span>Telugu &amp; English medium support</li>
-              </ul>
-
-              <!-- Live School Name & Logo Editor (UI setup in bottom section only) -->
-              <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5 border border-white/60">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="text-[14px] font-extrabold text-[#0F5243]">Update School Name &amp; Logo</div>
-                  <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#FF5E1A] text-[10.5px] font-bold border border-orange-200/80">Live UI Preview</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="bottomSchoolName" class="block text-[11.5px] font-bold text-slate-600 mb-1">School / College Name</label>
-                    <input id="bottomSchoolName" type="text" value="${escHtml(state.schoolName)}" placeholder="e.g., Sri Vidya High School" oninput="livePreviewSchoolBranding()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#FF5E1A] focus:ring-2 focus:ring-orange-100" />
-                  </div>
-                  <div>
-                    <label for="bottomSchoolCode" class="block text-[11.5px] font-bold text-slate-600 mb-1">Short School Code (for Link)</label>
-                    <input id="bottomSchoolCode" type="text" value="${escHtml(state.schoolCode)}" placeholder="e.g., srividya" oninput="livePreviewSchoolBranding()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#FF5E1A] focus:ring-2 focus:ring-orange-100" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="bottomSchoolBoard" class="block text-[11.5px] font-bold text-slate-600 mb-1">Syllabus / Board</label>
-                    <select id="bottomSchoolBoard" onchange="livePreviewSchoolBranding()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:border-[#FF5E1A]">
-                      ${['AP SCERT', 'TS SCERT', 'CBSE / NCERT', 'Other Board'].map(b => `<option value="${b}" ${state.schoolBoard === b ? 'selected' : ''}>${b}</option>`).join('')}
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-[11.5px] font-bold text-slate-600 mb-1">School Logo (PNG / JPG / SVG)</label>
-                    <div class="flex items-center gap-2">
-                      <label class="flex-1 px-3 py-2 rounded-xl border border-dashed border-teal-300 bg-teal-50/50 hover:bg-teal-50 text-[#0F5243] text-xs font-bold text-center cursor-pointer transition-colors truncate">
-                        <span>${state.schoolLogo ? 'Change Logo Image' : 'Upload School Logo'}</span>
-                        <input id="bottomSchoolLogoInput" type="file" accept="image/*" class="hidden" onchange="handleSchoolLogoUpload(event)" />
-                      </label>
-                      ${state.schoolLogo ? `<button type="button" onclick="removeSchoolLogo()" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">✕</button>` : ''}
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" onclick="applyBottomSchoolSetup()" class="px-4 py-2 rounded-xl bg-[#FF5E1A] hover:bg-orange-600 text-white text-xs font-bold shadow-orange-glow cursor-pointer transition-all">Save &amp; Display on Website</button>
-                  <button type="button" onclick="copyShareableSchoolLink()" class="px-4 py-2 rounded-xl bg-[#0F5243] hover:bg-[#09533E] text-white text-xs font-bold cursor-pointer transition-all">Copy School Share Link</button>
-                  <button type="button" onclick="resetBottomSchoolSetup()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer transition-all">Reset</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Live School Browser Card Preview -->
-            <div class="lg:col-span-5 space-y-3">
-              <div class="bg-white rounded-2xl overflow-hidden shadow-2xl border border-white/80 text-slate-800">
-                <div class="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex items-center gap-2">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                  </div>
-                  <div id="previewSchoolUrl" class="flex-1 bg-white rounded-lg px-3 py-1 text-[11.5px] font-semibold text-slate-500 border border-slate-200/80 truncate">
-                    ${escHtml(displaySlug)}.vibhismartlab.com
-                  </div>
-                </div>
-
-                <div class="p-5 space-y-4">
-                  <div class="flex items-center gap-3.5">
-                    <div id="previewSchoolLogoBox" class="w-14 h-14 rounded-2xl ${state.schoolLogo ? 'bg-white border border-slate-200' : 'bg-gradient-to-br from-[#0F5243] to-[#1AA6A0]'} flex items-center justify-center overflow-hidden shadow-md shrink-0">
-                      ${logoMarkup}
-                    </div>
-                    <div class="min-w-0">
-                      <div id="previewSchoolNameText" class="text-[19px] font-extrabold text-slate-800 leading-tight truncate">${escHtml(displaySchool)}</div>
-                      <div id="previewSchoolMeta" class="text-[12.5px] font-semibold text-slate-500 mt-0.5">Class ${state.selectedClass} · ${escHtml(state.selectedSubject)} Lab · ${escHtml(state.schoolBoard)}</div>
-                    </div>
-                  </div>
-
-                  <div class="flex flex-wrap gap-2">
-                    <span class="px-3 py-1 rounded-full bg-[#D1FAE5] text-[#0F5243] text-[11px] font-bold">Annual school license</span>
-                    <span class="px-3 py-1 rounded-full bg-[#FFF7ED] text-[#FF5E1A] border border-orange-200/80 text-[11px] font-bold">${escHtml(state.schoolPlan)}</span>
-                  </div>
-
-                  <div class="rounded-xl bg-[#F8FAFC] border border-slate-200/80 p-3 flex items-center gap-3">
-                    <div class="w-16 h-12 rounded-lg overflow-hidden border border-teal-100 shrink-0">${renderCardPreview(state.selectedSubject, 0)}</div>
-                    <div class="min-w-0 flex-1">
-                      <div class="text-[12px] font-bold text-[#0F5243] truncate">Ready for Projector Display</div>
-                      <div class="text-[11px] font-medium text-slate-500 truncate">Logo &amp; name shown in Present Mode</div>
-                    </div>
-                    <button type="button" onclick="openLabModal('${state.selectedSubject}', '3d'); setTimeout(()=>togglePresentMode(true), 140)" class="px-2.5 py-1.5 rounded-lg bg-[#FF5E1A] text-white text-[10.5px] font-bold hover:bg-orange-600 cursor-pointer shrink-0">Preview</button>
-                  </div>
-
-                  <div class="text-[11px] font-medium text-slate-400">
-                    ${state.schoolName ? 'Showing your saved school branding live on this portal.' : 'Sample school shown for illustration. Update on the left to personalize.'}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <!-- 4. Runs on What Your Classroom Already Has (added from vibhi-proto-by-venky.netlify.app) -->
         <section class="space-y-4">
           <div>
@@ -1162,78 +1096,6 @@ export function initPortalApp() {
           </div>
         </section>
 
-        <!-- 6. Simple Yearly Plans Per School + Pilot Band (from vibhi-proto-by-venky.netlify.app/pricing) -->
-        <section id="school-plans" class="space-y-4">
-          <div class="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 class="text-[20px] sm:text-[22px] font-extrabold text-slate-800 tracking-tight">Simple yearly plans per school</h2>
-              <p class="text-xs sm:text-[13px] font-medium text-slate-500 mt-0.5">All plans include school name &amp; logo branding. Junior colleges from ₹30,000/yr.</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-[#FFF7ED] border border-orange-200 text-[#FF5E1A] text-xs font-bold">Free 1-month pilot available</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white rounded-[20px] p-5 border border-slate-200/90 shadow-card flex flex-col justify-between">
-              <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-[16px] font-extrabold text-slate-800">Basic</h3>
-                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10.5px] font-bold">Starter</span>
-                </div>
-                <div class="text-3xl font-extrabold text-[#0F5243]">₹10,000<span class="text-xs font-semibold text-slate-400"> / year</span></div>
-                <ul class="space-y-2 text-[12.5px] font-medium text-slate-600">
-                  <li>✓ Core 3D science models (Classes 6–10)</li>
-                  <li>✓ School name &amp; logo in header</li>
-                  <li>✓ One school login for teachers</li>
-                </ul>
-              </div>
-              <button onclick="openPlanDemo('basic')" class="mt-5 w-full py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#0F5243] border border-teal-200 text-xs font-bold cursor-pointer transition-colors">Choose Basic Plan</button>
-            </div>
-
-            <div class="bg-white rounded-[20px] p-5 border-2 border-[#FF5E1A] shadow-lg flex flex-col justify-between relative">
-              <span class="absolute -top-3 right-4 px-3 py-0.5 rounded-full bg-[#FF5E1A] text-white text-[10.5px] font-bold shadow-xs">Most Popular</span>
-              <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-[16px] font-extrabold text-slate-800">Standard</h3>
-                  <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#FF5E1A] text-[10.5px] font-bold">Best Value</span>
-                </div>
-                <div class="text-3xl font-extrabold text-[#FF5E1A]">₹20,000<span class="text-xs font-semibold text-slate-400"> / year</span></div>
-                <ul class="space-y-2 text-[12.5px] font-medium text-slate-700">
-                  <li>✓ All 5 subjects (Bio, Chem, Phys, Geo, Maths)</li>
-                  <li>✓ Virtual practicals + Chapter MCQs</li>
-                  <li>✓ Fullscreen Present Mode &amp; private link</li>
-                  <li>✓ Priority WhatsApp teacher onboarding</li>
-                </ul>
-              </div>
-              <button onclick="openPlanDemo('standard')" class="mt-5 w-full py-2.5 rounded-xl bg-[#FF5E1A] hover:bg-orange-600 text-white text-xs font-bold shadow-orange-glow cursor-pointer transition-colors">Request Standard Demo</button>
-            </div>
-
-            <div class="bg-white rounded-[20px] p-5 border border-slate-200/90 shadow-card flex flex-col justify-between">
-              <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-[16px] font-extrabold text-slate-800">Premium</h3>
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#0F5243] text-[10.5px] font-bold">Full Suite</span>
-                </div>
-                <div class="text-3xl font-extrabold text-[#0F5243]">₹40,000<span class="text-xs font-semibold text-slate-400"> / year</span></div>
-                <ul class="space-y-2 text-[12.5px] font-medium text-slate-600">
-                  <li>✓ Everything in Standard (Classes 6–12)</li>
-                  <li>✓ Telugu &amp; English bilingual content</li>
-                  <li>✓ Custom school domain + logo branding</li>
-                  <li>✓ Dedicated support &amp; faculty training</li>
-                </ul>
-              </div>
-              <button onclick="openPlanDemo('premium')" class="mt-5 w-full py-2.5 rounded-xl bg-[#0F5243] hover:bg-[#09533E] text-white text-xs font-bold cursor-pointer transition-colors">Choose Premium Plan</button>
-            </div>
-          </div>
-
-          <div class="hero-gradient rounded-[22px] p-5 sm:p-6 border border-teal-200/80 shadow-card flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h3 class="text-lg sm:text-xl font-extrabold text-[#0F5243]">Start with a free one-month pilot for your school</h3>
-              <p class="text-xs sm:text-[13.5px] font-medium text-[#0F5243]/80 mt-1">Test interactive 3D labs in your real classrooms with your school name &amp; logo before paying.</p>
-            </div>
-            <button onclick="openPlanDemo('pilot')" class="px-6 py-3 rounded-xl bg-[#FF5E1A] hover:bg-orange-600 text-white text-[13.5px] font-bold shadow-orange-glow cursor-pointer transition-all shrink-0">Book Free Pilot →</button>
-          </div>
-        </section>
-
         <!-- 8. Portal Footer -->
         <footer class="pt-4 pb-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-500">
           <div class="flex items-center gap-2">
@@ -1243,8 +1105,6 @@ export function initPortalApp() {
           <div class="flex flex-wrap items-center gap-4">
             <button onclick="navigateTo('3D Lab')" class="hover:text-[#0F5243] cursor-pointer">3D Lab</button>
             <button onclick="navigateTo('Quizzes')" class="hover:text-[#0F5243] cursor-pointer">Quizzes</button>
-            <button onclick="document.getElementById('school-setup').scrollIntoView({behavior:'smooth'})" class="hover:text-[#0F5243] cursor-pointer">School Setup</button>
-            <button onclick="document.getElementById('school-plans').scrollIntoView({behavior:'smooth'})" class="hover:text-[#0F5243] cursor-pointer">Pricing</button>
             <button onclick="openSchoolDemoModal()" class="text-[#FF5E1A] hover:underline cursor-pointer">Request Demo</button>
           </div>
         </footer>
@@ -2158,6 +2018,7 @@ export function initPortalApp() {
       if (logoBox && !state.schoolLogo) {
         logoBox.innerHTML = `<span class="text-lg font-extrabold text-white">${escHtml(getSchoolInitials(display))}</span>`;
       }
+      applyBrandSpots(nameVal, boardVal);
     }
 
     function handleSchoolLogoUpload(event) {
